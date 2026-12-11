@@ -36,7 +36,7 @@ CONF_PLUGIN_LICENSE = "OpenSource"
 # Name des Plugins wie es in Letto erscheint
 CONF_PLUGIN = "UhrPy"
 # Version des Plugins
-CONF_VERSION = "1.0"
+CONF_VERSION = "1.0.1"
 # Java-Script function für die Initialisierung des Plugins wenn es im Java-Script modus laufen sollte
 CONF_INIT_JS = "initPluginUhrPy"
 # Java-Script function für die Konfiguration des Plugins wenn es im Java-Script konfiguriert werden sollte
