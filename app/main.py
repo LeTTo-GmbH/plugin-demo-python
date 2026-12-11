@@ -919,10 +919,23 @@ async def _wait_until_service_is_ready() -> dict:
 # --------------------------
 # Plugin am Setup registrieren
 # --------------------------
-SERVICE_START_TIME = int(time.time())  # entspricht System.currentTimeMillis()/1000
+SERVICE_START_TIME = int(time.time())  # Unix-Sekunden des Starts (nur intern; im Payload als Datum-Integer)
+
+# Tage vom 1.1.0000 bis 1.1.1970 (wie java.time.LocalDate.of(0,1,1) bis zur Epoche); Python kennt kein Jahr 0
+_TAGE_0000_BIS_1970 = 719528
+
+
+def to_date_integer(dt: datetime) -> int:
+    """Datum-Integer von LeTTo: Sekunden seit dem 1.1.0000 (Ortszeit), wie at.letto.tools.Datum.toDateInteger.
+
+    Das Setup zeigt serviceStartTime und lastRegistrationTime damit an. Unix-Sekunden würden dort als Jahr 0056 erscheinen.
+    """
+    tage = (dt.date() - datetime(1970, 1, 1).date()).days + _TAGE_0000_BIS_1970
+    return tage * 86400 + dt.hour * 3600 + dt.minute * 60 + dt.second
+
 
 def now_time_int() -> int:
-    return int(time.time())
+    return to_date_integer(datetime.now())
 
 def now_time_str() -> str:
     return datetime.now().strftime("%d.%m.%Y %H:%M:%S")
@@ -962,7 +975,7 @@ def _build_registration_payload(urls: dict, info: dict) -> dict:
         "password": "",      # Passwort wenn das Service mit einer User-Authentifizierung am Plugin anmelden muss
         "usePluginToken": False,
         # Wenn hier True steht, dann muss für das Plugin ein Token verwendet werden, der in der Schule gespeichert ist. Dieser Token muss für die Authentifizierung am Plugin verwendet werden. - Ist noch nicht implementiert.
-        "serviceStartTime": SERVICE_START_TIME,  # Datum und Uhrzeit an der das Service gestartet wurde als DateInteger
+        "serviceStartTime": to_date_integer(datetime.fromtimestamp(SERVICE_START_TIME)),  # Datum und Uhrzeit an der das Service gestartet wurde als DateInteger
         "lastRegistrationTime": last_registration_time,  # Datum und Uhrzeit der letzten Service-Registratur
         "params": {},  # zusätzliche nicht weiter definierte Parameter des Plugins
         "htmlServiceStartTime": htmlServiceStart_time,
