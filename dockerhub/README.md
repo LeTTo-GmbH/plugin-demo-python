@@ -65,7 +65,7 @@ Der Container läuft im Docker-Netzwerk `nw-letto` neben den übrigen LeTTo-Serv
 | `letto_setup_uri` | `http://letto-setup.nw-letto:8096` | URI des Setup-Services für die Registrierung |
 | `letto_user_user_password` | – | Passwort für die Registrierung am Setup-Service |
 | `letto_plugin_uri_intern` | `http://letto-plugindemopython.nw-letto:8080` | Interne URI des Plugins im Docker-Netz |
-| `letto_plugin_uri_extern` | – | Externe URI des Servers (`https://<servername>`) |
+| `letto_plugin_uri_extern` | – | Externe Basis-URI, nur wenn das Plugin auf einem anderen Host als LeTTo läuft (dann CORS nötig). Leer: relative Adressen über den nginx des LeTTo-Servers, funktioniert mit allen Schul-Domains |
 | `debug` | `false` | Startet den Service mit debugpy auf Port 5080 |
 
 ## Tags

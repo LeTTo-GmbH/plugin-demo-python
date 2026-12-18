@@ -36,7 +36,7 @@ CONF_PLUGIN_LICENSE = "OpenSource"
 # Name des Plugins wie es in Letto erscheint
 CONF_PLUGIN = "UhrPy"
 # Version des Plugins
-CONF_VERSION = "1.0.1"
+CONF_VERSION = "1.0.2"
 # Java-Script function für die Initialisierung des Plugins wenn es im Java-Script modus laufen sollte
 CONF_INIT_JS = "initPluginUhrPy"
 # Java-Script function für die Konfiguration des Plugins wenn es im Java-Script konfiguriert werden sollte
@@ -95,7 +95,11 @@ NW_LETTO_ADDRESS = os.getenv("network_letto_address", os.getenv("NETWORK_LETTO_A
 DOCKER_CONTAINER_NAME = os.getenv("docker_container_name", os.getenv("DOCKER_CONTAINER_NAME", "letto-plugindemopython"))
 LETTO_PLUGIN_URI_INTERN = os.getenv("letto_plugin_uri_intern",
                                     os.getenv("LETTO_PLUGIN_URI_INTERN", f"http://{NW_LETTO_ADDRESS}.nw-letto:8080"))
-LETTO_PLUGIN_URI_EXTERN = os.getenv("letto_plugin_uri_extern", os.getenv("LETTO_PLUGIN_URI_EXTERN", ""))
+# Externe Basis-URI nur setzen, wenn das Plugin auf einem anderen Host als LeTTo läuft (dann sind CORS-Header nötig).
+# Leer (Standard): das Plugin läuft hinter dem nginx des LeTTo-Servers, die Vorschau im Konfigurationsdialog verwendet
+# eine relative URI, damit der Browser den Host nimmt, über den die Seite geöffnet wurde (Schul-Domains).
+LETTO_PLUGIN_URI_EXTERN = os.getenv("letto_plugin_uri_extern", os.getenv("LETTO_PLUGIN_URI_EXTERN", "")).rstrip("/")
+SERVERNAME = os.getenv("servername", os.getenv("SERVER_NAME", ""))
 SETUP_ENDPOINT_REGISTER = "/config/auth/user/registerplugin"               # Endpoint im Setup, an dem die Registrierung erfolgt
 
 # --------------------------
@@ -967,7 +971,7 @@ def _build_registration_payload(urls: dict, info: dict) -> dict:
         "extern": False,     # Service ist von Extern (Browser) direkt erreichbar
         # externe URI mit der vom Browser auf das Service zugegriffen werden kann (wenn extern=true)
         # Hier muss die gesamte absolute Basis-URI angegeben werden unter der die Plugin-Endpoints liegen
-        "uriExtern": LETTO_PLUGIN_URI_EXTERN,
+        "uriExtern": LETTO_PLUGIN_URI_EXTERN or (f"https://{SERVERNAME}" if SERVERNAME else ""),
         "plugin": True,      # Gibt an ob es sich bei dem Service um ein Plugin handelt
         "scalable": False,   # Gibt an ob das Service skalierbar (mehrfach vorkommen kann) ist
         "stateless": True,   # Gibt an ob das Service nur Stateless-Endpoints hat
@@ -1157,6 +1161,7 @@ def create_or_update_configuration_state(
     state.pluginConfigDto.name = state.name
     state.pluginConfigDto.config = state.config
     state.pluginConfigDto.tagName = state.name or "plugintag"
+    # ohne LETTO_PLUGIN_URI_EXTERN relativ (siehe oben)
     state.pluginConfigDto.pluginDtoUri = LETTO_PLUGIN_URI_EXTERN + EXTERN_OPEN + "/reloadplugindto"
     state.pluginConfigDto.pluginDtoToken = ""
 
