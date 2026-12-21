@@ -1,7 +1,7 @@
 ﻿# Lädt dockerhub/README.md als Beschreibung (Overview) des Docker-Hub-Repositories hoch.
 #   powershell -ExecutionPolicy Bypass -File dockerhub\dockerhub-description.ps1
 # Zugangsdaten in dieser Reihenfolge:
-#   1. -User und -Token (bzw. $env:DOCKERHUB_TOKEN), Token = Personal Access Token mit "Read & Write"
+#   1. -User und -Token (bzw. $env:DOCKERHUB_TOKEN), Token = Personal Access Token mit "Read, Write, Delete" ("Read & Write" reicht für die Beschreibung nicht)
 #   2. die Docker-Desktop-Anmeldung aus dem Credential-Store (credsStore in ~/.docker/config.json)
 #   3. interaktive Abfrage (nur in einer interaktiven Konsole, sonst Abbruch mit Fehlermeldung)
 param(
